@@ -1,0 +1,160 @@
+import Foundation
+
+/// Short Russian phrases for the speech bubble. One phrase per line, picked by
+/// the deterministic generator stored in `PetState`.
+public enum PetLines {
+    public static let sit = [
+        "Мур?",
+        "Я рядом.",
+        "Погладь меня!",
+        "Слежу за тобой.",
+        "Можно я тут посижу?"
+    ]
+
+    public static let night = [
+        "Тихо... я сторожу.",
+        "Ночью лучше спать.",
+        "Не шуми, я дремлю."
+    ]
+
+    public static let walk = [
+        "Топ-топ...",
+        "Гуляю по комнате.",
+        "Тут всё под контролем.",
+        "Хвост трубой!"
+    ]
+
+    public static let sleep = [
+        "Z-z-z...",
+        "Сплю, не буди.",
+        "Мурр... во сне рыбка..."
+    ]
+
+    public static let work = [
+        "Работаем вместе!",
+        "Ты справишься.",
+        "Я не дам тебе отвлечься.",
+        "Ещё чуть-чуть — и перерыв."
+    ]
+
+    public static let play = [
+        "Ура!",
+        "Лови меня!",
+        "Мур-мяу!",
+        "Кто тут весёлый? Я!"
+    ]
+
+    public static let eat = [
+        "Ням-ням.",
+        "Вкусно!",
+        "Спасибо за обед!"
+    ]
+
+    public static let petting = [
+        "Мур-мур-мур...",
+        "Ещё разок!",
+        "Вот это приятно!",
+        "Я тебя люблю."
+    ]
+
+    public static let pettingSleep = [
+        "Мурр... (сплю)",
+        "Мур-мур...",
+        "Ещё пять минуточек..."
+    ]
+
+    public static let pettingWork = [
+        "Мур-мяу, я работаю!",
+        "И тебе продуктивности!",
+        "Так, не отвлекаемся!"
+    ]
+
+    public static let feeding = [
+        "Обед! Спасибо!",
+        "Ням-ням!",
+        "Мой любимый вкус!"
+    ]
+
+    public static let playing = [
+        "Лови мячик!",
+        "Играем!",
+        "Ещё раз!"
+    ]
+
+    public static let playingTired = [
+        "Я устал, давай потом.",
+        "Сил нет, я посплю.",
+        "Может, сначала перерыв?"
+    ]
+
+    public static let carried = [
+        "Ой, подняли!",
+        "Я птичка!",
+        "Высоко-то как!"
+    ]
+
+    public static let putDown = [
+        "Люблю, когда носят!",
+        "Мягко приземлился.",
+        "Ещё раз подними!"
+    ]
+
+    public static let wokeUp = [
+        "Выспался! Что делаем?",
+        "Мяу! Я бодрячок.",
+        "Потянулся — и готов!"
+    ]
+
+    public static let focusStarted = [
+        "Работаем вместе!",
+        "Я рядом, начнём!",
+        "Фокус — поехали!"
+    ]
+
+    public static let breakStarted = [
+        "Отдыхаем!",
+        "Перерыв — это святое.",
+        "Разомнём лапки."
+    ]
+
+    public static let restTogether = [
+        "Отдыхаем вместе.",
+        "Я послежу за временем.",
+        "Никуда не спешим."
+    ]
+
+    public static let focusDone = [
+        "Ура! Помодоро готово. Отдохнём?",
+        "Ты молодец! Я горжусь тобой.",
+        "Готово! Пора размять лапки."
+    ]
+
+    public static let breakDone = [
+        "Отдохнули! Готов к новому рывку?",
+        "Перерыв закончен. Вперёд!",
+        "Свежий как огурчик!"
+    ]
+
+    public static let stopped = [
+        "Ладно, передохнём.",
+        "Ничего, в другой раз.",
+        "Я всё равно рядом."
+    ]
+
+    public static let greeting = [
+        "Ты вернулся! Я скучал.",
+        "Ура, ты пришёл!",
+        "Я тебя ждал!"
+    ]
+
+    public static func forActivity(_ activity: PetActivity, rng: inout PetRNG) -> String {
+        switch activity {
+        case .sit: return rng.pick(sit)
+        case .walk: return rng.pick(walk)
+        case .sleep: return rng.pick(sleep)
+        case .work: return rng.pick(work)
+        case .play: return rng.pick(play)
+        case .eat: return rng.pick(eat)
+        }
+    }
+}

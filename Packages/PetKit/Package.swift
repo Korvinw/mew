@@ -1,0 +1,29 @@
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "PetKit",
+    platforms: [
+        .iOS(.v17)
+    ],
+    products: [
+        .library(name: "PetCore", targets: ["PetCore"]),
+        .library(name: "PetShared", targets: ["PetShared"])
+    ],
+    targets: [
+        .target(
+            name: "PetCore",
+            path: "Sources/PetCore"
+        ),
+        .target(
+            name: "PetShared",
+            dependencies: ["PetCore"],
+            path: "Sources/PetShared"
+        ),
+        .testTarget(
+            name: "PetCoreTests",
+            dependencies: ["PetCore"],
+            path: "Tests/PetCoreTests"
+        )
+    ]
+)

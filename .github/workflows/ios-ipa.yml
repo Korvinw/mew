@@ -1,0 +1,106 @@
+name: Build unsigned IPA
+
+# Builds an iOS IPA on a macOS runner. No certificates or secrets are needed.
+#
+# The app and the widget are ad-hoc signed with their App Group entitlement
+# embedded in the binary. That signature does not install on a device by
+# itself: iloader, SideStore or AltStore replace it with the user's own
+# certificate, read the App Group from it, register a renamed copy under the
+# free Apple ID and install the app.
+#
+# Run it manually: Actions -> "Build unsigned IPA" -> Run workflow.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  test-core:
+    name: Core tests (PetCore)
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Swift version
+        run: swift --version
+
+      - name: Run PetCore tests
+        run: swift test --package-path Packages/PetKit
+
+  build-ipa:
+    name: Build unsigned IPA
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build app (unsigned)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project MewPet.xcodeproj \
+            -scheme MewPet \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            build
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/build/Build/Products/Release-iphoneos/MewPet.app"
+          test -d "$APP"
+          echo "--- bundle contents"
+          ls "$APP"
+          if [ -d "$APP/PlugIns/MewPetWidgets.appex" ]; then
+            echo "Widget extension: OK"
+          else
+            echo "::error::Widget extension is missing from the app bundle"
+            exit 1
+          fi
+
+          rm -rf "$RUNNER_TEMP/Payload"
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP"
+
+          # Ad-hoc sign inside out so the App Group entitlement is embedded.
+          codesign -f -s - --entitlements "$GITHUB_WORKSPACE/Config/MewPetWidgets.entitlements" \
+            "Payload/MewPet.app/PlugIns/MewPetWidgets.appex"
+          codesign -f -s - --entitlements "$GITHUB_WORKSPACE/Config/MewPet.entitlements" \
+            "Payload/MewPet.app"
+
+          echo "--- embedded App Group"
+          for bundle in "Payload/MewPet.app" "Payload/MewPet.app/PlugIns/MewPetWidgets.appex"; do
+            if codesign -d --entitlements :- "$bundle" 2>/dev/null | grep -q "group.com.mewpet.app"; then
+              echo "$bundle: group.com.mewpet.app"
+            else
+              echo "::error::App Group entitlement is missing in $bundle"
+              exit 1
+            fi
+          done
+
+          echo "--- Info.plist keys"
+          plutil -p "Payload/MewPet.app/Info.plist" | grep -E "CFBundleIdentifier|MinimumOSVersion|NSSupportsLiveActivities" || true
+
+          zip -qry "$GITHUB_WORKSPACE/MewPet-unsigned.ipa" Payload
+          ls -lh "$GITHUB_WORKSPACE/MewPet-unsigned.ipa"
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: MewPet-unsigned-ipa
+          path: MewPet-unsigned.ipa
+          if-no-files-found: error
