@@ -23,7 +23,8 @@ public enum CatSprite {
 
     public static func grid(for frame: CatFrame) -> [String] {
         switch frame {
-        case .lounger, .tree, .gift, .snowflake, .garland, .snowball, .shake, .warmpaws:
+        case .lounger, .tree, .gift, .snowflake, .garland, .snowball, .shake, .warmpaws,
+             .lie1, .lie2, .stretch1, .stretch2, .skate1, .skate2:
             // The pixel sprite is kept for old Live Activity frames only.
             return grid(for: .sit)
         case .sit:

@@ -94,11 +94,13 @@ public enum Mood: String, Codable, Sendable {
 public enum CatFrame: String, Codable, CaseIterable, Sendable {
     case sit, walk1, walk2, sleep, work, play, eat
     case lounger, tree, gift, snowflake, garland, snowball, shake, warmpaws
+    case lie1, lie2, stretch1, stretch2, skate1, skate2
 }
 
 public enum PetActivity: String, Codable, Sendable {
     case sit, walk, sleep, work, play, eat
     case lounger, decorateTree, gift, catchSnow, garland, snowball, shakeSnow, warmPaws
+    case lie, stretch, skate
 
     public var title: String {
         switch self {
@@ -116,6 +118,9 @@ public enum PetActivity: String, Codable, Sendable {
         case .snowball: return "кидается снежками"
         case .shakeSnow: return "стряхивает снег"
         case .warmPaws: return "греет лапки"
+        case .lie: return "лежит"
+        case .stretch: return "потягивается"
+        case .skate: return "едет на скейте"
         }
     }
 
@@ -135,6 +140,9 @@ public enum PetActivity: String, Codable, Sendable {
         case .snowball: return .snowball
         case .shakeSnow: return .shake
         case .warmPaws: return .warmpaws
+        case .lie: return .lie1
+        case .stretch: return .stretch1
+        case .skate: return .skate1
         }
     }
 
@@ -542,6 +550,7 @@ public struct PetState: Codable, Equatable, Sendable {
     public var breakMinutes: Int
     public var quietHoursEnabled: Bool
     public var hapticsEnabled: Bool
+    public var soundEnabled: Bool
     public var rng: PetRNG
     public var totalPets: Int
     public var totalFeeds: Int
@@ -577,7 +586,8 @@ public struct PetState: Codable, Equatable, Sendable {
         totalFeeds: Int,
         totalPlays: Int,
         look: CatLook = .standard,
-        scene: PetScene = .cozy
+        scene: PetScene = .cozy,
+        soundEnabled: Bool = true
     ) {
         self.schemaVersion = schemaVersion
         self.petName = petName
@@ -603,6 +613,7 @@ public struct PetState: Codable, Equatable, Sendable {
         self.breakMinutes = breakMinutes
         self.quietHoursEnabled = quietHoursEnabled
         self.hapticsEnabled = hapticsEnabled
+        self.soundEnabled = soundEnabled
         self.rng = rng
         self.totalPets = totalPets
         self.totalFeeds = totalFeeds
@@ -650,7 +661,7 @@ public struct PetState: Codable, Equatable, Sendable {
         case schemaVersion, petName, needs, activity, activityStartedAt, activityEndsAt
         case isCarried, positionX, facingRight, line, lineChangedAt, nextLineAt
         case lastTickAt, lastSeenAt, cooldowns, timer, tasks, selectedTaskID, days
-        case goalMinutes, focusMinutes, breakMinutes, quietHoursEnabled, hapticsEnabled
+        case goalMinutes, focusMinutes, breakMinutes, quietHoursEnabled, hapticsEnabled, soundEnabled
         case rng, totalPets, totalFeeds, totalPlays, look, scene
     }
 
@@ -686,6 +697,7 @@ public struct PetState: Codable, Equatable, Sendable {
         self.breakMinutes = try c.decodeIfPresent(Int.self, forKey: .breakMinutes) ?? 5
         self.quietHoursEnabled = try c.decodeIfPresent(Bool.self, forKey: .quietHoursEnabled) ?? false
         self.hapticsEnabled = try c.decodeIfPresent(Bool.self, forKey: .hapticsEnabled) ?? true
+        self.soundEnabled = try c.decodeIfPresent(Bool.self, forKey: .soundEnabled) ?? true
         self.rng = try c.decodeIfPresent(PetRNG.self, forKey: .rng) ?? PetRNG()
         self.totalPets = try c.decodeIfPresent(Int.self, forKey: .totalPets) ?? 0
         self.totalFeeds = try c.decodeIfPresent(Int.self, forKey: .totalFeeds) ?? 0

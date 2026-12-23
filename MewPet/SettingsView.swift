@@ -77,10 +77,17 @@ struct SettingsView: View {
                             set: { engine.setHaptics($0) }
                         )
                     )
+                    Toggle(
+                        "Звуки (мяу и мурчание)",
+                        isOn: Binding(
+                            get: { engine.state.soundEnabled },
+                            set: { engine.setSound($0) }
+                        )
+                    )
                 } header: {
                     Text("Характер")
                 } footer: {
-                    Text("В тихие часы котик чаще спит и не играет.")
+                    Text("В тихие часы котик чаще спит и не играет. Звуки слышны, когда на телефоне включён звук.")
                 }
 
                 Section("Виджет, Пункт управления и экран блокировки") {

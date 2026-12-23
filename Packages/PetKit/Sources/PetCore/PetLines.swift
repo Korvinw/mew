@@ -153,6 +153,24 @@ public enum PetLines {
         "Ничего не делаю, и это прекрасно."
     ]
 
+    public static let lie = [
+        "Лежу, наблюдаю за тобой.",
+        "Вот так полежу...",
+        "Мне тут уютно."
+    ]
+
+    public static let stretch = [
+        "Потяну-у-усь!",
+        "Спинка, разогнись!",
+        "Хорошо потянуться!"
+    ]
+
+    public static let skate = [
+        "Вжик — и поехали!",
+        "С ветерком!",
+        "Смотри, как я умею!"
+    ]
+
     public static let decorateTree = [
         "Повешу шарик вот сюда!",
         "Ёлка почти готова!",
@@ -204,13 +222,17 @@ public enum PetLines {
         case .play: return rng.pick(play)
         case .eat: return rng.pick(eat)
         case .lounger: return rng.pick(lounger)
-        case .decorateTree: return rng.pick(decorateTree)
-        case .gift: return rng.pick(gift)
-        case .catchSnow: return rng.pick(catchSnow)
-        case .garland: return rng.pick(garland)
-        case .snowball: return rng.pick(snowball)
-        case .shakeSnow: return rng.pick(shakeSnow)
-        case .warmPaws: return rng.pick(warmPaws)
+        case .lie: return rng.pick(lie)
+        case .stretch: return rng.pick(stretch)
+        case .skate: return rng.pick(skate)
+        // Seasonal lines come from `seasonal_skills.json`; the arrays are a fallback.
+        case .decorateTree: return rng.pick(SeasonalSkills.lines(for: .decorateTree) ?? decorateTree)
+        case .gift: return rng.pick(SeasonalSkills.lines(for: .gift) ?? gift)
+        case .catchSnow: return rng.pick(SeasonalSkills.lines(for: .catchSnow) ?? catchSnow)
+        case .garland: return rng.pick(SeasonalSkills.lines(for: .garland) ?? garland)
+        case .snowball: return rng.pick(SeasonalSkills.lines(for: .snowball) ?? snowball)
+        case .shakeSnow: return rng.pick(SeasonalSkills.lines(for: .shakeSnow) ?? shakeSnow)
+        case .warmPaws: return rng.pick(SeasonalSkills.lines(for: .warmPaws) ?? warmPaws)
         }
     }
 }

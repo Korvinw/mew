@@ -47,6 +47,12 @@ MATS = {
     "candle": dict(color=(0.98, 0.92, 0.80), spec=0.15, rim=0.5),
     "flame": dict(color=(1.0, 0.70, 0.25), spec=0.0, rim=0.0, emissive=1.0),
     "steam": dict(color=(1.0, 1.0, 1.0), spec=0.0, rim=0.0, alpha=0.38),
+    # Skateboard
+    "deck": dict(color=(0.20, 0.60, 0.72), spec=0.30, rim=0.6),
+    "deck_edge": dict(color=(0.13, 0.24, 0.30), spec=0.12, rim=0.3),
+    "truck": dict(color=(0.64, 0.67, 0.72), spec=0.75, rim=0.6),
+    "wheel": dict(color=(0.97, 0.92, 0.80), spec=0.16, rim=0.6),
+    "wheel_hub": dict(color=(0.94, 0.72, 0.30), spec=0.70, rim=0.5),
 }
 
 # Coat palette. `fur` and `stripe` are hex colours shared with Swift.

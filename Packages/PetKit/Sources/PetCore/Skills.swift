@@ -3,7 +3,7 @@ import Foundation
 // MARK: - Skill catalogue
 
 public enum SkillID: String, CaseIterable, Codable, Sendable {
-    case wander, rest, sleep, play, eat, lounger, winter
+    case wander, rest, sleep, play, eat, lounger, snow, tree
 
     public var title: String {
         switch self {
@@ -13,7 +13,7 @@ public enum SkillID: String, CaseIterable, Codable, Sendable {
         case .play: return "Игра"
         case .eat: return "Перекус"
         case .lounger: return "Лежанка"
-        case .winter: return "Зимние забавы"
+        case .snow, .tree: return SeasonalSkills.set(self)?.title ?? "Сезонный навык"
         }
     }
 
@@ -25,7 +25,7 @@ public enum SkillID: String, CaseIterable, Codable, Sendable {
         case .play: return "tennisball.fill"
         case .eat: return "fork.knife"
         case .lounger: return "sofa.fill"
-        case .winter: return "snowflake"
+        case .snow, .tree: return SeasonalSkills.set(self)?.icon ?? "sparkles"
         }
     }
 }
@@ -47,15 +47,28 @@ public struct SkillDefinition: Equatable, Sendable {
 }
 
 public enum SkillBook {
-    public static let all: [SkillDefinition] = [
-        SkillDefinition(id: .wander, title: "Прогулка", summary: "Котик ходит по комнате.", duration: 4...9, cooldown: 0),
-        SkillDefinition(id: .rest, title: "Отдых", summary: "Котик сидит и смотрит по сторонам.", duration: 6...14, cooldown: 0),
-        SkillDefinition(id: .sleep, title: "Сон", summary: "Котик спит, пока не выспится.", duration: nil, cooldown: 45),
-        SkillDefinition(id: .play, title: "Игра", summary: "Котик играет сам с собой.", duration: 3.5...5.5, cooldown: 70),
-        SkillDefinition(id: .eat, title: "Перекус", summary: "Котик находит что-то вкусное.", duration: 5...5, cooldown: 600),
-        SkillDefinition(id: .lounger, title: "Лежанка", summary: "Котик лежит на мягкой лежанке.", duration: 8...15, cooldown: 45),
-        SkillDefinition(id: .winter, title: "Зимние забавы", summary: "Котик ловит снежинки, наряжает ёлку, готовит подарки и греет лапки.", duration: 4.5...8, cooldown: 26)
-    ]
+    /// Base skills plus one definition for every seasonal set from the data file.
+    public static let all: [SkillDefinition] = {
+        var defs: [SkillDefinition] = [
+            SkillDefinition(id: .wander, title: "Прогулка", summary: "Котик ходит по комнате.", duration: 4...9, cooldown: 0),
+            SkillDefinition(id: .rest, title: "Отдых", summary: "Котик сидит и смотрит по сторонам.", duration: 6...14, cooldown: 0),
+            SkillDefinition(id: .sleep, title: "Сон", summary: "Котик спит, пока не выспится.", duration: nil, cooldown: 45),
+            SkillDefinition(id: .play, title: "Игра", summary: "Котик играет сам с собой.", duration: 3.5...5.5, cooldown: 70),
+            SkillDefinition(id: .eat, title: "Перекус", summary: "Котик находит что-то вкусное.", duration: 5...5, cooldown: 600),
+            SkillDefinition(id: .lounger, title: "Лежанка", summary: "Котик лежит на мягкой лежанке.", duration: 8...15, cooldown: 45)
+        ]
+        for set in SeasonalSkills.all {
+            guard let skill = set.skill else { continue }
+            defs.append(SkillDefinition(
+                id: skill,
+                title: set.title,
+                summary: set.summary,
+                duration: set.durationRange,
+                cooldown: set.cooldown
+            ))
+        }
+        return defs
+    }()
 
     public static func definition(_ id: SkillID) -> SkillDefinition {
         all.first(where: { $0.id == id }) ?? all[0]
@@ -93,11 +106,10 @@ public enum SkillPlanner {
         return hour >= 23 || hour < 7
     }
 
-    /// Winter months (December to February) or a winter scene.
+    /// True when at least one seasonal skill set from the data is in season
+    /// (its months or its scenes).
     public static func isWinterSeason(state: PetState, now: Date, calendar: Calendar = .current) -> Bool {
-        if state.scene.isWinter { return true }
-        let month = calendar.component(.month, from: now)
-        return month == 12 || month == 1 || month == 2
+        !SeasonalSkills.active(state: state, now: now, calendar: calendar).isEmpty
     }
 
     public static func choose(state: PetState, now: Date, calendar: Calendar = .current, rng: inout PetRNG) -> SkillChoice {
@@ -153,13 +165,17 @@ public enum SkillPlanner {
         if (state.cooldowns["lounger"] ?? .distantPast) > now { loungerScore = -1 }
         offers.append((.lounger, loungerScore))
 
-        // Winter games: in winter months or in any winter scene.
-        var winterScore = -1.0
-        if isWinterSeason(state: state, now: now, calendar: calendar) && state.needs.energy > 28 && !quiet && !timerRunning {
-            winterScore = 25 + state.needs.boredom * 0.36 + (state.scene.isWinter ? 14 : 0)
+        // Seasonal skill sets: each set has its own months, scenes and score.
+        for set in SeasonalSkills.active(state: state, now: now, calendar: calendar) {
+            guard let skill = set.skill else { continue }
+            var setScore = -1.0
+            if state.needs.energy > set.minEnergy && !quiet && !timerRunning {
+                let bonus = set.scenes.contains(state.scene) ? set.sceneBonus : 0
+                setScore = set.weight + state.needs.boredom * set.boredom + bonus
+            }
+            if (state.cooldowns[skill.rawValue] ?? .distantPast) > now { setScore = -1 }
+            offers.append((skill, setScore))
         }
-        if (state.cooldowns["winter"] ?? .distantPast) > now { winterScore = -1 }
-        offers.append((.winter, winterScore))
 
         var bestSkill: SkillID = .rest
         var bestScore = -Double.infinity
@@ -222,24 +238,26 @@ public enum SkillPlanner {
                 cooldown: def.cooldown,
                 food: 0
             )
-        case .winter:
-            let def = SkillBook.definition(.winter)
-            let options: [(PetActivity, [String])] = [
-                (.catchSnow, PetLines.catchSnow),
-                (.garland, PetLines.garland),
-                (.gift, PetLines.gift),
-                (.decorateTree, PetLines.decorateTree),
-                (.snowball, PetLines.snowball),
-                (.shakeSnow, PetLines.shakeSnow),
-                (.warmPaws, PetLines.warmPaws)
-            ]
-            let pick = rng.pick(options)
+        case .snow, .tree:
+            if let set = SeasonalSkills.set(bestSkill), !set.activities.isEmpty {
+                let pick = rng.pick(set.activities)
+                let lines = pick.lines.isEmpty ? PetLines.sit : pick.lines
+                return SkillChoice(
+                    skill: bestSkill,
+                    activity: pick.activity,
+                    duration: rng.time(set.durationRange),
+                    line: rng.pick(lines),
+                    cooldown: set.cooldown,
+                    food: 0
+                )
+            }
+            let def = SkillBook.definition(.rest)
             return SkillChoice(
-                skill: .winter,
-                activity: pick.0,
-                duration: rng.time(def.duration ?? 6.0...6.0),
-                line: rng.pick(pick.1),
-                cooldown: def.cooldown,
+                skill: .rest,
+                activity: .sit,
+                duration: rng.time(def.duration ?? 8.0...8.0),
+                line: rng.pick(PetLines.sit),
+                cooldown: 0,
                 food: 0
             )
         case .rest:

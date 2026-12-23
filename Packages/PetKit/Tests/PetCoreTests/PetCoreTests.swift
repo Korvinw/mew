@@ -435,6 +435,94 @@ final class PetCoreTests: XCTestCase {
         XCTAssertEqual(snapshot.activityTitle, "кидается снежками")
     }
 
+    // MARK: - Seasonal sets from data, new frames and sound
+
+    func testSeasonalSkillSetsComeFromData() {
+        XCTAssertEqual(SeasonalSkills.all.map { $0.id }, ["snow", "tree"])
+        let snow = SeasonalSkills.set(.snow)
+        XCTAssertEqual(snow?.months, [12, 1, 2])
+        XCTAssertEqual(snow?.activities.map { $0.activity }, [.catchSnow, .snowball, .shakeSnow, .warmPaws])
+        let tree = SeasonalSkills.set(.tree)
+        XCTAssertEqual(tree?.months, [12, 1])
+        XCTAssertEqual(tree?.activities.map { $0.activity }, [.decorateTree, .garland, .gift])
+        XCTAssertTrue(SeasonalSkills.all.flatMap { $0.activities }.allSatisfy { !$0.lines.isEmpty })
+        XCTAssertEqual(SkillBook.definition(.snow).title, "Снежные забавы")
+        XCTAssertEqual(SkillBook.definition(.tree).title, "Ёлка и подарки")
+    }
+
+    func testSeasonalSkillSetsFollowMonthAndScene() {
+        let december = date(2026, 12, 20, 12, 0)
+        let july = date(2026, 7, 20, 12, 0)
+        var state = PetState.fresh(now: july)
+        XCTAssertEqual(SeasonalSkills.active(state: state, now: december, calendar: calendar).map { $0.id }, ["snow", "tree"])
+        XCTAssertTrue(SeasonalSkills.active(state: state, now: july, calendar: calendar).isEmpty)
+        state.scene = .snow
+        XCTAssertEqual(SeasonalSkills.active(state: state, now: july, calendar: calendar).map { $0.id }, ["snow"])
+        state.scene = .newyear
+        XCTAssertEqual(SeasonalSkills.active(state: state, now: july, calendar: calendar).map { $0.id }, ["tree"])
+    }
+
+    func testNewYearSceneBringsOnlyTheTreeSetInJuly() {
+        let start = date(2026, 7, 20, 12, 0)
+        var state = PetState.fresh(now: start)
+        state.scene = .newyear
+        var sawTree = false
+        var sawSnow = false
+        var now = start
+        for _ in 0..<80 {
+            now = now.addingTimeInterval(12)
+            state.needs = Needs(energy: 92, satiety: 90, boredom: 82, affection: 80)
+            state.cooldowns = [:]
+            var events: [PetEvent] = []
+            PetSimulation.decideNext(&state, now: now, calendar: calendar, events: &events)
+            switch state.activity {
+            case .decorateTree, .garland, .gift: sawTree = true
+            case .catchSnow, .snowball, .shakeSnow, .warmPaws: sawSnow = true
+            default: break
+            }
+            if sawTree { break }
+        }
+        XCTAssertTrue(sawTree, "The New Year scene should bring the tree skill set in July.")
+        XCTAssertFalse(sawSnow, "The snow set is out of season in July.")
+    }
+
+    func testNewActivityFramesAlternate() {
+        let start = date(2026, 3, 10, 12, 0)
+        var state = PetState.fresh(now: start)
+        state.activityStartedAt = start
+        state.activity = .lie
+        XCTAssertEqual(PetSimulation.frame(for: state, at: start), .lie1)
+        XCTAssertEqual(PetSimulation.frame(for: state, at: start.addingTimeInterval(1.0)), .lie2)
+        state.activity = .stretch
+        XCTAssertEqual(PetSimulation.frame(for: state, at: start), .stretch1)
+        XCTAssertEqual(PetSimulation.frame(for: state, at: start.addingTimeInterval(0.7)), .stretch2)
+        state.activity = .skate
+        XCTAssertEqual(PetSimulation.frame(for: state, at: start), .skate1)
+        XCTAssertEqual(PetSimulation.frame(for: state, at: start.addingTimeInterval(0.4)), .skate2)
+        let snapshot = PetSimulation.makeSnapshot(from: state, at: start, calendar: calendar)
+        XCTAssertEqual(snapshot.frame, CatFrame.skate1.rawValue)
+        XCTAssertEqual(snapshot.activityTitle, "едет на скейте")
+    }
+
+    func testNewActivityTitles() {
+        XCTAssertEqual(PetActivity.lie.title, "лежит")
+        XCTAssertEqual(PetActivity.stretch.title, "потягивается")
+        XCTAssertEqual(PetActivity.skate.title, "едет на скейте")
+        XCTAssertFalse(PetActivity.skate.isWinter)
+        XCTAssertFalse(PetActivity.lie.isWinter)
+    }
+
+    func testSoundSettingDefaultsOnAndSurvivesSave() throws {
+        let old = try JSONDecoder().decode(PetState.self, from: Data("{}".utf8))
+        XCTAssertTrue(old.soundEnabled)
+        var state = PetState.fresh(now: date(2026, 3, 10, 12, 0))
+        XCTAssertTrue(state.soundEnabled)
+        state.soundEnabled = false
+        let data = try JSONEncoder().encode(state)
+        let decoded = try JSONDecoder().decode(PetState.self, from: data)
+        XCTAssertFalse(decoded.soundEnabled)
+    }
+
     // MARK: - Manual nap from the activities tab
 
     func testManualNapEndsOnTime() {

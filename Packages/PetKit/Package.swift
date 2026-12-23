@@ -15,7 +15,8 @@ let package = Package(
     targets: [
         .target(
             name: "PetCore",
-            path: "Sources/PetCore"
+            path: "Sources/PetCore",
+            resources: [.process("Resources")]
         ),
         .target(
             name: "PetShared",

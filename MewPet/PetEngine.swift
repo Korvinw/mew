@@ -149,6 +149,7 @@ final class PetEngine {
             _ = PetSimulation.petCat(&next, now: now)
         }
         lightHaptic()
+        playSound(.purr)
     }
 
     func feed() {
@@ -156,6 +157,7 @@ final class PetEngine {
             _ = PetSimulation.feed(&next, now: now)
         }
         notifyHaptic(.success)
+        playSound(.meow)
     }
 
     func play() {
@@ -163,6 +165,9 @@ final class PetEngine {
             _ = PetSimulation.playWithCat(&next, now: now)
         }
         lightHaptic()
+        if state.activity == .play {
+            playSound(.meowSoft)
+        }
     }
 
     /// Makes the cat do one showcase activity for a short while.
@@ -172,6 +177,7 @@ final class PetEngine {
             _ = startFocus()
             return
         }
+        let canPlay = state.timer == nil && !state.isCarried
         perform { next, now in
             guard next.timer == nil, !next.isCarried else { return }
             var events: [PetEvent] = []
@@ -183,6 +189,12 @@ final class PetEngine {
             next.cooldowns[activity.rawValue] = now.addingTimeInterval(45)
         }
         lightHaptic()
+        guard canPlay else { return }
+        switch activity {
+        case .sleep: break
+        case .lounger, .lie: playSound(.purr)
+        default: playSound(.meow)
+        }
     }
 
     func beginDrag() {
@@ -387,6 +399,15 @@ final class PetEngine {
         }
     }
 
+    func setSound(_ enabled: Bool) {
+        perform { next, _ in
+            next.soundEnabled = enabled
+        }
+        if enabled {
+            playSound(.meowSoft)
+        }
+    }
+
     // MARK: - Look and scene
 
     func setGender(_ gender: CatGender) {
@@ -420,6 +441,19 @@ final class PetEngine {
     }
 
     // MARK: - Feedback
+
+    private enum PetSound {
+        case meow, meowSoft, purr
+    }
+
+    private func playSound(_ sound: PetSound) {
+        guard state.soundEnabled else { return }
+        switch sound {
+        case .meow: SoundPlayer.shared.meow()
+        case .meowSoft: SoundPlayer.shared.meowSoft()
+        case .purr: SoundPlayer.shared.purr()
+        }
+    }
 
     private func notifyHaptic(_ type: UINotificationFeedbackGenerator.FeedbackType) {
         guard state.hapticsEnabled else { return }

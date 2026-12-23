@@ -133,6 +133,21 @@ public enum PetSimulation {
             state.needs.satiety -= 7 * hours
             state.needs.boredom -= 15 * hours
             state.needs.affection += 5 * hours
+        case .lie:
+            state.needs.energy += 6 * hours
+            state.needs.satiety -= 5 * hours
+            state.needs.boredom -= 5 * hours
+            state.needs.affection -= 2 * hours
+        case .stretch:
+            state.needs.energy += 2 * hours
+            state.needs.satiety -= 5 * hours
+            state.needs.boredom -= 6 * hours
+            state.needs.affection += 1 * hours
+        case .skate:
+            state.needs.energy -= 12 * hours
+            state.needs.satiety -= 7 * hours
+            state.needs.boredom -= 16 * hours
+            state.needs.affection += 6 * hours
         case .sit, .walk:
             state.needs.energy -= 8 * hours
             state.needs.satiety -= 6 * hours
@@ -490,13 +505,20 @@ public enum PetSimulation {
         return .calm
     }
 
-    /// Frame for the in-app scene. Walking alternates two frames.
+    /// Frame for the in-app scene. Walking, lying, stretching and skateboarding
+    /// alternate two frames.
     public static func frame(for state: PetState, at now: Date) -> CatFrame {
         if state.isCarried { return .play }
+        let elapsed = max(0, now.timeIntervalSince(state.activityStartedAt))
         switch state.activity {
         case .walk:
-            let phase = Int(max(0, now.timeIntervalSince(state.activityStartedAt)) / 0.3)
-            return phase % 2 == 0 ? .walk1 : .walk2
+            return Int(elapsed / 0.3) % 2 == 0 ? .walk1 : .walk2
+        case .lie:
+            return Int(elapsed / 0.9) % 2 == 0 ? .lie1 : .lie2
+        case .stretch:
+            return Int(elapsed / 0.6) % 2 == 0 ? .stretch1 : .stretch2
+        case .skate:
+            return Int(elapsed / 0.35) % 2 == 0 ? .skate1 : .skate2
         default:
             return state.activity.frame
         }

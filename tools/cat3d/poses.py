@@ -3,7 +3,8 @@ from .engine import Scene, rotm
 from .parts import CatKit
 
 POSES = ["sit", "walk", "sleep", "work", "play", "eat", "lounger",
-         "tree", "gift", "snowflake", "garland", "snowball", "shake", "warmpaws"]
+         "tree", "gift", "snowflake", "garland", "snowball", "shake", "warmpaws",
+         "lie1", "lie2", "stretch1", "stretch2", "skate1", "skate2"]
 
 
 def build(pose, opts=None):
@@ -152,3 +153,4 @@ def lounger(s, opts):
 
 
 from .poses_winter import tree, gift, snowflake, garland, snowball, shake, warmpaws  # noqa: E402,F401
+from .poses_more import lie1, lie2, stretch1, stretch2, skate1, skate2  # noqa: E402,F401

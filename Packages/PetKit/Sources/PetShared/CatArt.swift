@@ -22,6 +22,12 @@ public enum CatArt {
         case .snowball: return "snowball"
         case .shake: return "shake"
         case .warmpaws: return "warmpaws"
+        case .lie1: return "lie1"
+        case .lie2: return "lie2"
+        case .stretch1: return "stretch1"
+        case .stretch2: return "stretch2"
+        case .skate1: return "skate1"
+        case .skate2: return "skate2"
         }
     }
 
