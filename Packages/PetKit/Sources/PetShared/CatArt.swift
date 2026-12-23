@@ -1,5 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#endif
 import PetCore
 
 /// Names and layer stacking for the 3D cat renders stored in `Art/Assets.xcassets`.
@@ -29,7 +31,11 @@ public enum CatArt {
 
     /// True when the asset catalog of the current bundle has this image.
     public static func has(_ name: String) -> Bool {
-        UIImage(named: name) != nil
+        #if canImport(UIKit)
+        return UIImage(named: name) != nil
+        #else
+        return false
+        #endif
     }
 }
 

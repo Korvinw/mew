@@ -14,6 +14,10 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - "INSTALL.md"
+      - "README.md"
+      - ".freebuff/**"
 
 jobs:
   build-ipa:

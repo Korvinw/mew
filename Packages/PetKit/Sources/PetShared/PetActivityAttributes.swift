@@ -1,3 +1,4 @@
+#if canImport(ActivityKit)
 import Foundation
 import ActivityKit
 import PetCore
@@ -55,3 +56,4 @@ public struct PetActivityAttributes: ActivityAttributes {
         self.petName = petName
     }
 }
+#endif

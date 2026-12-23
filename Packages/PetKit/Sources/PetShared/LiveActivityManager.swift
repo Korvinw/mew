@@ -1,3 +1,4 @@
+#if canImport(ActivityKit)
 import Foundation
 import ActivityKit
 import WidgetKit
@@ -66,3 +67,4 @@ public enum PetSystemBridge {
         await LiveActivityManager.sync(snapshot: snapshot, petName: petName)
     }
 }
+#endif
