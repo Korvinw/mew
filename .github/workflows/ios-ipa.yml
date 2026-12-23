@@ -35,7 +35,8 @@ jobs:
 
       - name: Build app (unsigned)
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          LOG="$RUNNER_TEMP/xcodebuild.log"
           xcodebuild \
             -project MewPet.xcodeproj \
             -scheme MewPet \
@@ -48,7 +49,22 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             PROVISIONING_PROFILE_SPECIFIER="" \
-            build
+            build 2>&1 | tee "$LOG"
+          STATUS="${PIPESTATUS[0]}"
+          if [ "$STATUS" -ne 0 ]; then
+            echo "--- build errors (shown as annotations on the run page)"
+            grep -E "error:|BUILD FAILED|The following build commands failed|Missing package product|Unable to resolve" "$LOG" \
+              | head -40 | sed 's/%/%25/g' | awk '{ print "::error::" $0 }' || true
+            exit "$STATUS"
+          fi
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: ${{ runner.temp }}/xcodebuild.log
+          if-no-files-found: ignore
 
       - name: Package IPA
         run: |
