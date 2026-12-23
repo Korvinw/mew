@@ -11,7 +11,7 @@
 		AA0000000000000000000102 /* PetShared in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000202 /* PetShared */; };
 		AA0000000000000000000103 /* PetCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000201 /* PetCore */; };
 		AA0000000000000000000104 /* PetShared in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000202 /* PetShared */; };
-		AA0000000000000000000105 /* MewPetWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AA0000000000000000000105 /* MewPetWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000021 /* MewPetWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
