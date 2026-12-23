@@ -35,7 +35,9 @@ jobs:
 
       - name: Build app (unsigned)
         run: |
-          set -uo pipefail
+          # GitHub runs steps with bash -e; turn it off so a failed build can
+          # still report its errors below.
+          set +e
           LOG="$RUNNER_TEMP/xcodebuild.log"
           xcodebuild \
             -project MewPet.xcodeproj \
@@ -50,11 +52,24 @@ jobs:
             DEVELOPMENT_TEAM="" \
             PROVISIONING_PROFILE_SPECIFIER="" \
             build 2>&1 | tee "$LOG"
-          STATUS="${PIPESTATUS[0]}"
+          STATUS=${PIPESTATUS[0]}
           if [ "$STATUS" -ne 0 ]; then
             echo "--- build errors (shown as annotations on the run page)"
-            grep -E "error:|BUILD FAILED|The following build commands failed|Missing package product|Unable to resolve" "$LOG" \
-              | head -40 | sed 's/%/%25/g' | awk '{ print "::error::" $0 }' || true
+            python3 - "$LOG" <<'PY'
+          import sys
+          lines = open(sys.argv[1], errors="replace").read().splitlines()
+          keys = ("error:", "BUILD FAILED", "The following build commands failed",
+                  "Missing package product", "Unable to resolve")
+          picked = [l for l in lines if any(k in l for k in keys)]
+          picked += lines[-25:]
+          seen = set()
+          for l in picked[:45]:
+              l = l.replace("%", "%25").replace("\r", "%0D")[:800]
+              if l not in seen:
+                  seen.add(l)
+                  print("::error::" + l)
+          PY
+            [ -f "$LOG" ] && tail -n 60 "$LOG" >> "$GITHUB_STEP_SUMMARY"
             exit "$STATUS"
           fi
 
