@@ -1,5 +1,6 @@
 import Foundation
 import ActivityKit
+import PetCore
 
 /// Data for the Live Activity: focus or break timer next to the cat.
 public struct PetActivityAttributes: ActivityAttributes {
