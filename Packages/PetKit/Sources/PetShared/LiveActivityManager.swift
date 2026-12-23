@@ -29,7 +29,7 @@ public enum LiveActivityManager {
                 staleDate: timer.endsAt.addingTimeInterval(120)
             )
             let existing = Activity<PetActivityAttributes>.activities
-            if let id = defaults?.string(forKey: AppConfig.activityIDKey),
+            if let id = defaults.string(forKey: AppConfig.activityIDKey),
                let activity = existing.first(where: { $0.id == id }) {
                 await activity.update(content)
             } else {
@@ -42,7 +42,7 @@ public enum LiveActivityManager {
                         content: content,
                         pushType: nil
                     )
-                    defaults?.set(activity.id, forKey: AppConfig.activityIDKey)
+                    defaults.set(activity.id, forKey: AppConfig.activityIDKey)
                 } catch {
                     // Live Activities may be disabled or at the system limit.
                     // The in-app timer keeps working.
@@ -52,7 +52,7 @@ public enum LiveActivityManager {
             for activity in Activity<PetActivityAttributes>.activities {
                 await activity.end(nil, dismissalPolicy: .immediate)
             }
-            defaults?.removeObject(forKey: AppConfig.activityIDKey)
+            defaults.removeObject(forKey: AppConfig.activityIDKey)
         }
     }
 }
