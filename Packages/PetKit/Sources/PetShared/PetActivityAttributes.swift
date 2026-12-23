@@ -14,6 +14,7 @@ public struct PetActivityAttributes: ActivityAttributes {
         public var isPaused: Bool
         public var pausedRemaining: TimeInterval?
         public var totalSeconds: TimeInterval
+        public var look: CatLook
 
         public init(
             frame: String,
@@ -25,7 +26,8 @@ public struct PetActivityAttributes: ActivityAttributes {
             endsAt: Date,
             isPaused: Bool,
             pausedRemaining: TimeInterval?,
-            totalSeconds: TimeInterval
+            totalSeconds: TimeInterval,
+            look: CatLook = .standard
         ) {
             self.frame = frame
             self.line = line
@@ -37,6 +39,7 @@ public struct PetActivityAttributes: ActivityAttributes {
             self.isPaused = isPaused
             self.pausedRemaining = pausedRemaining
             self.totalSeconds = totalSeconds
+            self.look = look
         }
 
         public var timerRange: ClosedRange<Date> {

@@ -367,6 +367,38 @@ final class PetEngine {
         }
     }
 
+    // MARK: - Look and scene
+
+    func setGender(_ gender: CatGender) {
+        perform { next, _ in next.look.gender = gender }
+        lightHaptic()
+    }
+
+    func setCoat(_ coat: CatCoat) {
+        perform { next, _ in next.look.coat = coat }
+        lightHaptic()
+    }
+
+    func setOutfit(_ outfit: CatOutfit) {
+        perform { next, _ in next.look.outfit = outfit }
+        lightHaptic()
+    }
+
+    func setHeadwear(_ headwear: CatHeadwear) {
+        perform { next, _ in next.look.headwear = headwear }
+        lightHaptic()
+    }
+
+    func setEyewear(_ eyewear: CatEyewear) {
+        perform { next, _ in next.look.eyewear = eyewear }
+        lightHaptic()
+    }
+
+    func setScene(_ scene: PetScene) {
+        perform { next, _ in next.scene = scene }
+        lightHaptic()
+    }
+
     // MARK: - Feedback
 
     private func notifyHaptic(_ type: UINotificationFeedbackGenerator.FeedbackType) {

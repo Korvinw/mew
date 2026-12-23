@@ -17,24 +17,25 @@ struct RoomView: View {
     var body: some View {
         GeometryReader { geo in
             let state = engine.state
-            let catSize = min(geo.size.width * 0.40, 150)
-            let floorTop = geo.size.height * 0.58
-            let floorHeight = geo.size.height - floorTop
+            let catSize = min(geo.size.width * 0.46, 178)
             let catX = catCenterX(positionX: state.positionX, width: geo.size.width, catWidth: catSize)
-            let catY = floorTop + floorHeight * 0.44
+            let catY = geo.size.height * 0.70
             let isWalking = state.activity == .walk && !state.isCarried && !reduceMotion
-            let walkPhase = Int(engine.now.timeIntervalSince(state.activityStartedAt) / 0.22) % 2
+            let walkPhase = Int(engine.now.timeIntervalSince(state.activityStartedAt) / 0.24) % 2
             let bob: CGFloat = isWalking && walkPhase == 1 ? -3 : 0
-            let bubbleX = min(max(catX, 92), geo.size.width - 92)
-            let bubbleY = max(54, catY - catSize * 0.52 - 30)
+            let bubbleX = min(max(catX, 96), geo.size.width - 96)
+            let bubbleY = max(56, catY - catSize * 0.52 - 26)
 
             ZStack {
-                RoomBackdrop()
+                RoomBackdrop(scene: state.scene)
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
 
-                PixelCatView(frame: engine.catFrame)
+                CatArtView(frame: engine.catFrame, look: state.look)
                     .frame(width: catSize, height: catSize)
                     .scaleEffect(x: state.facingRight ? 1 : -1, y: 1)
                     .offset(y: bob)
+                    .shadow(color: .black.opacity(0.28), radius: 9, x: 0, y: 6)
                     .contentShape(Rectangle())
                     .position(x: catX, y: catY)
                     .onTapGesture {
@@ -155,65 +156,27 @@ struct FloatingHeart: View {
 // MARK: - Room background
 
 struct RoomBackdrop: View {
+    let scene: PetScene
+
     var body: some View {
-        GeometryReader { geo in
-            let width = geo.size.width
-            let height = geo.size.height
-            let floorHeight = height * 0.42
-
-            ZStack(alignment: .bottom) {
-                LinearGradient(colors: [AppTheme.wallTop, AppTheme.wallBottom], startPoint: .top, endPoint: .bottom)
-                    .frame(width: width, height: height)
-
-                windowView
-                    .frame(width: 116, height: 112)
-                    .frame(width: width, height: height, alignment: .topTrailing)
-                    .offset(x: -28, y: 36)
-
-                ZStack {
-                    LinearGradient(colors: [AppTheme.floorTop, AppTheme.floorBottom], startPoint: .top, endPoint: .bottom)
-                    Ellipse()
-                        .fill(AppTheme.rug)
-                        .frame(width: width * 0.62, height: floorHeight * 0.42)
-                        .offset(y: floorHeight * 0.06)
-                    Ellipse()
-                        .stroke(AppTheme.ink.opacity(0.08), lineWidth: 2)
-                        .frame(width: width * 0.62, height: floorHeight * 0.42)
-                        .offset(y: floorHeight * 0.06)
-                }
-                .frame(width: width, height: floorHeight)
-                .overlay(alignment: .top) {
-                    Rectangle()
-                        .fill(Color(hex: "C98A52"))
-                        .frame(height: 5)
-                }
-            }
-            .frame(width: width, height: height, alignment: .bottom)
-        }
-        .clipped()
-    }
-
-    private var windowView: some View {
         ZStack {
-            LinearGradient(colors: [Color(hex: "BFE6FF"), Color(hex: "EAF8FF")], startPoint: .top, endPoint: .bottom)
-            Circle()
-                .fill(Color(hex: "FFE08A"))
-                .frame(width: 34, height: 34)
-                .offset(x: 22, y: -24)
-            Capsule()
-                .fill(Color.white.opacity(0.85))
-                .frame(width: 46, height: 14)
-                .offset(x: -18, y: 6)
-            Capsule()
-                .fill(Color.white.opacity(0.7))
-                .frame(width: 30, height: 10)
-                .offset(x: -4, y: 16)
+            scene.accent.opacity(0.35)
+            if CatArt.has(scene.assetName) {
+                Image(scene.assetName)
+                    .resizable()
+                    .scaledToFill()
+            }
+            LinearGradient(
+                stops: [
+                    .init(color: .black.opacity(0.34), location: 0.0),
+                    .init(color: .black.opacity(0.0), location: 0.30),
+                    .init(color: .black.opacity(0.08), location: 0.68),
+                    .init(color: .black.opacity(0.52), location: 1.0)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
         }
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Color(hex: "C98A52"), lineWidth: 5)
-        )
     }
 }
 

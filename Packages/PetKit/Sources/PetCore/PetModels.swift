@@ -93,10 +93,12 @@ public enum Mood: String, Codable, Sendable {
 
 public enum CatFrame: String, Codable, CaseIterable, Sendable {
     case sit, walk1, walk2, sleep, work, play, eat
+    case lounger, tree, gift, snowflake, garland, snowball, shake, warmpaws
 }
 
 public enum PetActivity: String, Codable, Sendable {
     case sit, walk, sleep, work, play, eat
+    case lounger, decorateTree, gift, catchSnow, garland, snowball, shakeSnow, warmPaws
 
     public var title: String {
         switch self {
@@ -106,6 +108,14 @@ public enum PetActivity: String, Codable, Sendable {
         case .work: return "работает с тобой"
         case .play: return "играет"
         case .eat: return "кушает"
+        case .lounger: return "лежит на лежанке"
+        case .decorateTree: return "наряжает ёлку"
+        case .gift: return "готовит подарки"
+        case .catchSnow: return "ловит снежинки"
+        case .garland: return "вешает гирлянду"
+        case .snowball: return "кидается снежками"
+        case .shakeSnow: return "стряхивает снег"
+        case .warmPaws: return "греет лапки"
         }
     }
 
@@ -117,7 +127,154 @@ public enum PetActivity: String, Codable, Sendable {
         case .work: return .work
         case .play: return .play
         case .eat: return .eat
+        case .lounger: return .lounger
+        case .decorateTree: return .tree
+        case .gift: return .gift
+        case .catchSnow: return .snowflake
+        case .garland: return .garland
+        case .snowball: return .snowball
+        case .shakeSnow: return .shake
+        case .warmPaws: return .warmpaws
         }
+    }
+
+    public var isWinter: Bool {
+        switch self {
+        case .decorateTree, .gift, .catchSnow, .garland, .snowball, .shakeSnow, .warmPaws:
+            return true
+        default:
+            return false
+        }
+    }
+}
+
+// MARK: - Look and scene
+
+public enum CatGender: String, Codable, CaseIterable, Sendable {
+    case boy, girl
+
+    public var title: String { self == .boy ? "Котик" : "Кошечка" }
+    public var noun: String { self == .boy ? "котик" : "кошечка" }
+}
+
+public enum CatCoat: String, Codable, CaseIterable, Sendable {
+    case cream, ginger, gray, charcoal, cocoa, snow
+
+    public var title: String {
+        switch self {
+        case .cream: return "Кремовый"
+        case .ginger: return "Рыжий"
+        case .gray: return "Серый"
+        case .charcoal: return "Чёрный"
+        case .cocoa: return "Шоколадный"
+        case .snow: return "Белый"
+        }
+    }
+
+    public var furHex: String {
+        switch self {
+        case .cream: return "F6E4CB"
+        case .ginger: return "F3A65E"
+        case .gray: return "B7BDC8"
+        case .charcoal: return "3E3F47"
+        case .cocoa: return "8A5C44"
+        case .snow: return "F4F5F8"
+        }
+    }
+
+    public var stripeHex: String {
+        switch self {
+        case .cream: return "E9B585"
+        case .ginger: return "C96A2B"
+        case .gray: return "7E8693"
+        case .charcoal: return "26272E"
+        case .cocoa: return "54331F"
+        case .snow: return "DCE2EB"
+        }
+    }
+}
+
+public enum CatOutfit: String, Codable, CaseIterable, Sendable {
+    case none, sweater, scarf
+
+    public var title: String {
+        switch self {
+        case .none: return "Без одежды"
+        case .sweater: return "Свитер"
+        case .scarf: return "Шарф"
+        }
+    }
+}
+
+public enum CatHeadwear: String, Codable, CaseIterable, Sendable {
+    case none, santa, beanie
+
+    public var title: String {
+        switch self {
+        case .none: return "Без шапки"
+        case .santa: return "Шапка Санты"
+        case .beanie: return "Шапка с помпоном"
+        }
+    }
+}
+
+public enum CatEyewear: String, Codable, CaseIterable, Sendable {
+    case none, round, sun
+
+    public var title: String {
+        switch self {
+        case .none: return "Без очков"
+        case .round: return "Круглые очки"
+        case .sun: return "Солнечные очки"
+        }
+    }
+}
+
+public struct CatLook: Codable, Equatable, Hashable, Sendable {
+    public var coat: CatCoat
+    public var outfit: CatOutfit
+    public var headwear: CatHeadwear
+    public var eyewear: CatEyewear
+    public var gender: CatGender
+
+    public init(
+        coat: CatCoat = .cream,
+        outfit: CatOutfit = .none,
+        headwear: CatHeadwear = .none,
+        eyewear: CatEyewear = .none,
+        gender: CatGender = .boy
+    ) {
+        self.coat = coat
+        self.outfit = outfit
+        self.headwear = headwear
+        self.eyewear = eyewear
+        self.gender = gender
+    }
+
+    public static let standard = CatLook()
+}
+
+public enum PetScene: String, Codable, CaseIterable, Sendable {
+    case cozy, winter, newyear, city, meadow, beach, autumn, rain, tent, snow
+
+    public var title: String {
+        switch self {
+        case .cozy: return "Уютная комната"
+        case .winter: return "Зимнее окно"
+        case .newyear: return "Новый год"
+        case .city: return "Ночной город"
+        case .meadow: return "Летний луг"
+        case .beach: return "Закат на море"
+        case .autumn: return "Осенний парк"
+        case .rain: return "Дождливое окно"
+        case .tent: return "Ночной лагерь"
+        case .snow: return "Снежная поляна"
+        }
+    }
+
+    /// Scenes where winter games are always in season.
+    public var isWinter: Bool {
+        self == .winter || self == .newyear || self == .snow
     }
 }
 
@@ -257,6 +414,8 @@ public struct PetSnapshot: Codable, Equatable, Sendable {
     public var needs: Needs
     public var timer: SnapshotTimer?
     public var updatedAt: Date
+    public var look: CatLook
+    public var scene: PetScene
 
     public init(
         petName: String,
@@ -272,7 +431,9 @@ public struct PetSnapshot: Codable, Equatable, Sendable {
         streakDays: Int,
         needs: Needs,
         timer: SnapshotTimer?,
-        updatedAt: Date
+        updatedAt: Date,
+        look: CatLook = .standard,
+        scene: PetScene = .cozy
     ) {
         self.petName = petName
         self.frame = frame
@@ -288,6 +449,35 @@ public struct PetSnapshot: Codable, Equatable, Sendable {
         self.needs = needs
         self.timer = timer
         self.updatedAt = updatedAt
+        self.look = look
+        self.scene = scene
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case petName, frame, moodEmoji, moodTitle, activityTitle, line
+        case focusMinutesToday, pomodorosToday, tasksDoneToday, goalMinutes, streakDays
+        case needs, timer, updatedAt, look, scene
+    }
+
+    /// Tolerant decoder: snapshots saved by older versions have no look or scene.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.petName = try c.decodeIfPresent(String.self, forKey: .petName) ?? "Мотя"
+        self.frame = try c.decodeIfPresent(String.self, forKey: .frame) ?? CatFrame.sit.rawValue
+        self.moodEmoji = try c.decodeIfPresent(String.self, forKey: .moodEmoji) ?? Mood.happy.emoji
+        self.moodTitle = try c.decodeIfPresent(String.self, forKey: .moodTitle) ?? Mood.happy.title
+        self.activityTitle = try c.decodeIfPresent(String.self, forKey: .activityTitle) ?? PetActivity.sit.title
+        self.line = try c.decodeIfPresent(String.self, forKey: .line) ?? "Мяу!"
+        self.focusMinutesToday = try c.decodeIfPresent(Int.self, forKey: .focusMinutesToday) ?? 0
+        self.pomodorosToday = try c.decodeIfPresent(Int.self, forKey: .pomodorosToday) ?? 0
+        self.tasksDoneToday = try c.decodeIfPresent(Int.self, forKey: .tasksDoneToday) ?? 0
+        self.goalMinutes = try c.decodeIfPresent(Int.self, forKey: .goalMinutes) ?? 120
+        self.streakDays = try c.decodeIfPresent(Int.self, forKey: .streakDays) ?? 0
+        self.needs = try c.decodeIfPresent(Needs.self, forKey: .needs) ?? Needs()
+        self.timer = try c.decodeIfPresent(SnapshotTimer.self, forKey: .timer)
+        self.updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? Date()
+        self.look = try c.decodeIfPresent(CatLook.self, forKey: .look) ?? .standard
+        self.scene = try c.decodeIfPresent(PetScene.self, forKey: .scene) ?? .cozy
     }
 
     public var isTimerRunning: Bool {
@@ -328,6 +518,8 @@ public struct PetState: Codable, Equatable, Sendable {
 
     public var schemaVersion: Int
     public var petName: String
+    public var look: CatLook
+    public var scene: PetScene
     public var needs: Needs
     public var activity: PetActivity
     public var activityStartedAt: Date
@@ -383,7 +575,9 @@ public struct PetState: Codable, Equatable, Sendable {
         rng: PetRNG,
         totalPets: Int,
         totalFeeds: Int,
-        totalPlays: Int
+        totalPlays: Int,
+        look: CatLook = .standard,
+        scene: PetScene = .cozy
     ) {
         self.schemaVersion = schemaVersion
         self.petName = petName
@@ -413,6 +607,8 @@ public struct PetState: Codable, Equatable, Sendable {
         self.totalPets = totalPets
         self.totalFeeds = totalFeeds
         self.totalPlays = totalPlays
+        self.look = look
+        self.scene = scene
     }
 
     public static func fresh(now: Date = Date()) -> PetState {
@@ -455,7 +651,7 @@ public struct PetState: Codable, Equatable, Sendable {
         case isCarried, positionX, facingRight, line, lineChangedAt, nextLineAt
         case lastTickAt, lastSeenAt, cooldowns, timer, tasks, selectedTaskID, days
         case goalMinutes, focusMinutes, breakMinutes, quietHoursEnabled, hapticsEnabled
-        case rng, totalPets, totalFeeds, totalPlays
+        case rng, totalPets, totalFeeds, totalPlays, look, scene
     }
 
     public init(from decoder: Decoder) throws {
@@ -494,6 +690,8 @@ public struct PetState: Codable, Equatable, Sendable {
         self.totalPets = try c.decodeIfPresent(Int.self, forKey: .totalPets) ?? 0
         self.totalFeeds = try c.decodeIfPresent(Int.self, forKey: .totalFeeds) ?? 0
         self.totalPlays = try c.decodeIfPresent(Int.self, forKey: .totalPlays) ?? 0
+        self.look = try c.decodeIfPresent(CatLook.self, forKey: .look) ?? .standard
+        self.scene = try c.decodeIfPresent(PetScene.self, forKey: .scene) ?? .cozy
     }
 }
 

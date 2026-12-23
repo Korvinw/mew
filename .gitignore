@@ -7,3 +7,5 @@ DerivedData/
 *.xcodeproj/project.xcworkspace/xcuserdata/
 *.ipa
 Payload/
+
+.freebuff/

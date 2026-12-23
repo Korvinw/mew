@@ -119,6 +119,16 @@ public enum PetSimulation {
             state.needs.energy -= 6 * hours
             state.needs.boredom += 2 * hours
             state.needs.affection -= 3 * hours
+        case .lounger:
+            state.needs.energy += 5 * hours
+            state.needs.satiety -= 5 * hours
+            state.needs.boredom -= 5 * hours
+            state.needs.affection -= 2 * hours
+        case .decorateTree, .gift, .catchSnow, .garland, .snowball, .shakeSnow, .warmPaws:
+            state.needs.energy -= 11 * hours
+            state.needs.satiety -= 7 * hours
+            state.needs.boredom -= 15 * hours
+            state.needs.affection += 5 * hours
         case .sit, .walk:
             state.needs.energy -= 8 * hours
             state.needs.satiety -= 6 * hours
@@ -529,7 +539,9 @@ public enum PetSimulation {
             streakDays: Stats.streak(state: state, now: now, calendar: calendar),
             needs: state.needs,
             timer: snapshotTimer,
-            updatedAt: now
+            updatedAt: now,
+            look: state.look,
+            scene: state.scene
         )
     }
 }

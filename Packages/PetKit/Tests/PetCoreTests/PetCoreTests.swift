@@ -363,6 +363,76 @@ final class PetCoreTests: XCTestCase {
         XCTAssertEqual(state.goalMinutes, 120)
         XCTAssertEqual(state.activity, .sit)
         XCTAssertTrue(state.tasks.isEmpty)
+        XCTAssertEqual(state.look, .standard)
+        XCTAssertEqual(state.scene, .cozy)
+    }
+
+    // MARK: Look, scene and winter games
+
+    func testLookAndSceneSurviveSnapshotAndSave() throws {
+        let now = date(2026, 12, 20, 12, 0)
+        var state = PetState.fresh(now: now)
+        state.look = CatLook(coat: .charcoal, outfit: .scarf, headwear: .santa, eyewear: .round, gender: .girl)
+        state.scene = .newyear
+
+        let snapshot = PetSimulation.makeSnapshot(from: state, at: now, calendar: calendar)
+        XCTAssertEqual(snapshot.look, state.look)
+        XCTAssertEqual(snapshot.scene, .newyear)
+
+        let data = try JSONEncoder().encode(snapshot)
+        let decoded = try JSONDecoder().decode(PetSnapshot.self, from: data)
+        XCTAssertEqual(decoded, snapshot)
+    }
+
+    func testOldSnapshotWithoutLookDecodesToDefault() throws {
+        let json = """
+        {"petName":"Тест","frame":"sit","line":"Мяу!","focusMinutesToday":10,"pomodorosToday":1,"tasksDoneToday":0,"goalMinutes":120,"streakDays":0,"needs":{"energy":80,"satiety":75,"boredom":25,"affection":60},"updatedAt":0}
+        """
+        let snapshot = try JSONDecoder().decode(PetSnapshot.self, from: Data(json.utf8))
+        XCTAssertEqual(snapshot.petName, "Тест")
+        XCTAssertEqual(snapshot.look, .standard)
+        XCTAssertEqual(snapshot.scene, .cozy)
+    }
+
+    func testWinterSeasonDependsOnMonthAndScene() {
+        let december = date(2026, 12, 20, 12, 0)
+        let july = date(2026, 7, 20, 12, 0)
+        var state = PetState.fresh(now: july)
+        XCTAssertTrue(SkillPlanner.isWinterSeason(state: state, now: december, calendar: calendar))
+        XCTAssertFalse(SkillPlanner.isWinterSeason(state: state, now: july, calendar: calendar))
+        state.scene = .snow
+        XCTAssertTrue(SkillPlanner.isWinterSeason(state: state, now: july, calendar: calendar))
+    }
+
+    func testCatPlaysWinterGamesInWinterScene() {
+        let start = date(2026, 12, 20, 12, 0)
+        var state = PetState.fresh(now: start)
+        state.scene = .newyear
+        state.activity = .sit
+        var sawWinter = false
+        var now = start
+        for _ in 0..<60 {
+            now = now.addingTimeInterval(12)
+            state.needs = Needs(energy: 92, satiety: 90, boredom: 82, affection: 80)
+            state.cooldowns = [:]
+            var events: [PetEvent] = []
+            PetSimulation.decideNext(&state, now: now, calendar: calendar, events: &events)
+            if state.activity.isWinter {
+                sawWinter = true
+                break
+            }
+        }
+        XCTAssertTrue(sawWinter, "In a winter scene the cat should do winter activities.")
+    }
+
+    func testSnapshotWithWinterFrameMapsToPose() {
+        let now = date(2026, 12, 20, 12, 0)
+        var state = PetState.fresh(now: now)
+        state.activity = .snowball
+        state.activityStartedAt = now
+        let snapshot = PetSimulation.makeSnapshot(from: state, at: now, calendar: calendar)
+        XCTAssertEqual(snapshot.frame, CatFrame.snowball.rawValue)
+        XCTAssertEqual(snapshot.activityTitle, "кидается снежками")
     }
 }
 

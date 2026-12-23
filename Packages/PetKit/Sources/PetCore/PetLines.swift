@@ -147,6 +147,54 @@ public enum PetLines {
         "Я тебя ждал!"
     ]
 
+    public static let lounger = [
+        "Лежу, отдыхаю...",
+        "Тут так мягко!",
+        "Ничего не делаю, и это прекрасно."
+    ]
+
+    public static let decorateTree = [
+        "Повешу шарик вот сюда!",
+        "Ёлка почти готова!",
+        "Шарик блестит — красота!"
+    ]
+
+    public static let gift = [
+        "Упакую подарок с бантиком!",
+        "Кому бы это подарить?",
+        "Коробка, лента — готово!"
+    ]
+
+    public static let catchSnow = [
+        "Снежинка! Поймал!",
+        "Ещё одна летит!",
+        "Ловись, снежинка!"
+    ]
+
+    public static let garland = [
+        "Гирлянда светится!",
+        "Ещё один огонёк!",
+        "Смотри, как красиво!"
+    ]
+
+    public static let snowball = [
+        "Лови снежок!",
+        "Мой снежок — самый меткий!",
+        "Берегись! Летит снежок!"
+    ]
+
+    public static let shakeSnow = [
+        "Оп! Снег с головы!",
+        "Стряхнул снежок!",
+        "Ну и снегопад!"
+    ]
+
+    public static let warmPaws = [
+        "Грею лапки у свечки.",
+        "Тепло-о-о...",
+        "Лапки в тепле — и я в раю."
+    ]
+
     public static func forActivity(_ activity: PetActivity, rng: inout PetRNG) -> String {
         switch activity {
         case .sit: return rng.pick(sit)
@@ -155,6 +203,14 @@ public enum PetLines {
         case .work: return rng.pick(work)
         case .play: return rng.pick(play)
         case .eat: return rng.pick(eat)
+        case .lounger: return rng.pick(lounger)
+        case .decorateTree: return rng.pick(decorateTree)
+        case .gift: return rng.pick(gift)
+        case .catchSnow: return rng.pick(catchSnow)
+        case .garland: return rng.pick(garland)
+        case .snowball: return rng.pick(snowball)
+        case .shakeSnow: return rng.pick(shakeSnow)
+        case .warmPaws: return rng.pick(warmPaws)
         }
     }
 }

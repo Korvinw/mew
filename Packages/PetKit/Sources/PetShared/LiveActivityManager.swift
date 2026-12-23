@@ -22,7 +22,8 @@ public enum LiveActivityManager {
                 endsAt: timer.endsAt,
                 isPaused: timer.isPaused,
                 pausedRemaining: timer.pausedRemaining,
-                totalSeconds: timer.totalSeconds
+                totalSeconds: timer.totalSeconds,
+                look: snapshot.look
             )
             let content = ActivityContent(
                 state: contentState,

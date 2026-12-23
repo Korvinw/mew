@@ -13,7 +13,7 @@ struct PetLiveActivityWidget: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    PixelCatView(frame: frame(from: context), showsSleepZ: false)
+                    CatArtView(frame: frame(from: context), look: context.state.look)
                         .frame(width: 46, height: 46)
                         .padding(.leading, 4)
                 }
@@ -37,12 +37,12 @@ struct PetLiveActivityWidget: Widget {
                     }
                 }
             } compactLeading: {
-                PixelCatView(frame: frame(from: context), showsSleepZ: false)
+                CatArtView(frame: frame(from: context), look: context.state.look)
                     .frame(width: 24, height: 24)
             } compactTrailing: {
                 compactTimer(context: context)
             } minimal: {
-                PixelCatView(frame: frame(from: context), showsSleepZ: false)
+                CatArtView(frame: frame(from: context), look: context.state.look)
                     .frame(width: 24, height: 24)
             }
             .keylineTint(AppTheme.accent)
@@ -99,7 +99,7 @@ struct PetLockScreenLiveView: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            PixelCatView(frame: CatFrame(rawValue: context.state.frame) ?? .sit, showsSleepZ: false)
+            CatArtView(frame: CatFrame(rawValue: context.state.frame) ?? .sit, look: context.state.look)
                 .frame(width: 52, height: 52)
             VStack(alignment: .leading, spacing: 2) {
                 Text(headerText)

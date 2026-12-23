@@ -1,0 +1,60 @@
+"""Materials and colour palettes for the 3D clay cat."""
+
+MATS = {
+    # Fur base is rendered white and tinted in the app with `.colorMultiply`.
+    "clay": dict(color=(1, 1, 1), fur=True, gray=True, spec=0.03, rim=1.0),
+    "stripe": dict(color=(1, 1, 1), fur=True, gray=True, spec=0.02, rim=0.5),
+    "cream": dict(color=(1.0, 0.955, 0.875), fur=True, spec=0.04, rim=1.0),
+    "pink": dict(color=(0.97, 0.66, 0.72), fur=True, spec=0.08, rim=0.6),
+    "nose": dict(color=(0.90, 0.47, 0.55), spec=0.30, rim=0.4),
+    "eye": dict(color=(0.13, 0.10, 0.09), spec=0.65, rim=0.3),
+    "white": dict(color=(1.0, 1.0, 1.0), spec=0.35, rim=0.5),
+    "lash": dict(color=(0.15, 0.10, 0.09), spec=0.10, rim=0.0),
+    # Clothing
+    "knit_red": dict(color=(0.86, 0.26, 0.26), fur=True, spec=0.04, rim=0.8),
+    "knit_cream": dict(color=(0.98, 0.93, 0.82), fur=True, spec=0.04, rim=0.8),
+    "scarf_red": dict(color=(0.88, 0.24, 0.27), fur=True, spec=0.04, rim=0.8),
+    "scarf_cream": dict(color=(0.98, 0.94, 0.85), fur=True, spec=0.04, rim=0.8),
+    "santa_red": dict(color=(0.84, 0.16, 0.20), fur=True, spec=0.06, rim=0.9),
+    "santa_white": dict(color=(0.99, 0.98, 0.96), fur=True, spec=0.06, rim=0.9),
+    "beanie_teal": dict(color=(0.16, 0.48, 0.52), fur=True, spec=0.05, rim=0.8),
+    "beanie_cream": dict(color=(0.97, 0.91, 0.80), fur=True, spec=0.05, rim=0.8),
+    "metal": dict(color=(0.92, 0.74, 0.38), spec=0.85, rim=0.6),
+    "frame": dict(color=(0.10, 0.10, 0.12), spec=0.55, rim=0.4),
+    "lens": dict(color=(0.70, 0.90, 1.0), spec=0.0, rim=0.0, alpha=0.20),
+    "lens_dark": dict(color=(0.07, 0.08, 0.11), spec=0.0, rim=0.0, alpha=0.88),
+    # Props
+    "laptop": dict(color=(0.66, 0.69, 0.75), spec=0.45, rim=0.7),
+    "laptop_dark": dict(color=(0.30, 0.32, 0.37), spec=0.35, rim=0.5),
+    "screen": dict(color=(0.52, 0.84, 1.0), spec=0.0, rim=0.0, emissive=0.9),
+    "bowl": dict(color=(0.88, 0.28, 0.34), spec=0.45, rim=0.5),
+    "bowl_in": dict(color=(0.55, 0.15, 0.20), spec=0.25, rim=0.2),
+    "food": dict(color=(0.56, 0.36, 0.22), fur=True, spec=0.10, rim=0.3),
+    "yarn": dict(color=(0.96, 0.44, 0.62), fur=True, spec=0.04, rim=0.5),
+    "yarn_band": dict(color=(0.99, 0.72, 0.83), spec=0.05, rim=0.5),
+    "cushion": dict(color=(0.90, 0.52, 0.60), fur=True, spec=0.04, rim=0.5),
+    "cushion_dark": dict(color=(0.74, 0.36, 0.46), fur=True, spec=0.04, rim=0.5),
+    "tree": dict(color=(0.12, 0.42, 0.30), fur=True, spec=0.04, rim=0.5),
+    "tree_dark": dict(color=(0.08, 0.31, 0.24), fur=True, spec=0.04, rim=0.4),
+    "trunk": dict(color=(0.44, 0.29, 0.19), spec=0.05, rim=0.2),
+    "gold": dict(color=(1.0, 0.80, 0.34), spec=0.70, rim=0.5, emissive=0.35),
+    "red": dict(color=(0.92, 0.22, 0.25), spec=0.45, rim=0.5),
+    "blue": dict(color=(0.30, 0.58, 0.98), spec=0.45, rim=0.5),
+    "mint": dict(color=(0.30, 0.82, 0.66), spec=0.45, rim=0.5),
+    "snow": dict(color=(0.97, 0.985, 1.0), spec=0.25, rim=1.0),
+    "snow_shade": dict(color=(0.84, 0.90, 0.98), spec=0.20, rim=0.8),
+    "night": dict(color=(0.11, 0.14, 0.24), spec=0.50, rim=0.5),
+    "candle": dict(color=(0.98, 0.92, 0.80), spec=0.15, rim=0.5),
+    "flame": dict(color=(1.0, 0.70, 0.25), spec=0.0, rim=0.0, emissive=1.0),
+    "steam": dict(color=(1.0, 1.0, 1.0), spec=0.0, rim=0.0, alpha=0.38),
+}
+
+# Coat palette. `fur` and `stripe` are hex colours shared with Swift.
+COATS = {
+    "cream": dict(title="Кремовый", fur="F6E4CB", stripe="E9B585"),
+    "ginger": dict(title="Рыжий", fur="F3A65E", stripe="C96A2B"),
+    "gray": dict(title="Серый", fur="B7BDC8", stripe="7E8693"),
+    "charcoal": dict(title="Чёрный", fur="3E3F47", stripe="26272E"),
+    "cocoa": dict(title="Шоколадный", fur="8A5C44", stripe="54331F"),
+    "snow": dict(title="Белый", fur="F4F5F8", stripe="DCE2EB"),
+}
