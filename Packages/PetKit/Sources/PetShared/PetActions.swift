@@ -1,3 +1,4 @@
+#if canImport(ActivityKit)
 import Foundation
 import PetCore
 
@@ -19,3 +20,4 @@ public enum PetActions {
         return state
     }
 }
+#endif

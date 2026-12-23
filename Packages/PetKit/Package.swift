@@ -4,7 +4,9 @@ import PackageDescription
 let package = Package(
     name: "PetKit",
     platforms: [
-        .iOS(.v17)
+        .iOS(.v17),
+        // macOS is used only so `swift test` can build PetCore and PetShared on the CI runner.
+        .macOS(.v14)
     ],
     products: [
         .library(name: "PetCore", targets: ["PetCore"]),
