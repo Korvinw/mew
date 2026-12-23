@@ -33,8 +33,7 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Run PetCore tests (optional)
-        continue-on-error: true
+      - name: Run PetCore tests
         run: swift test --package-path Packages/PetKit
 
       - name: Build app (unsigned)

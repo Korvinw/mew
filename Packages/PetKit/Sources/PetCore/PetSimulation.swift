@@ -495,7 +495,7 @@ public enum PetSimulation {
         if state.isCarried { return .play }
         switch state.activity {
         case .walk:
-            let phase = Int(max(0, now.timeIntervalSince(state.activityStartedAt)) / 0.22)
+            let phase = Int(max(0, now.timeIntervalSince(state.activityStartedAt)) / 0.3)
             return phase % 2 == 0 ? .walk1 : .walk2
         default:
             return state.activity.frame

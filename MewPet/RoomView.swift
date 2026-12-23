@@ -21,9 +21,8 @@ struct RoomView: View {
             let catSize = min(geo.size.width * 0.50, 188)
             let catX = catCenterX(positionX: state.positionX, width: geo.size.width, catWidth: catSize)
             let catY = geo.size.height * 0.72
-            let isWalking = state.activity == .walk && !state.isCarried && !reduceMotion
-            let walkPhase = Int(engine.now.timeIntervalSince(state.activityStartedAt) / 0.24) % 2
-            let bob: CGFloat = isWalking && walkPhase == 1 ? -3 : 0
+            let frame = engine.catFrame
+            let bob: CGFloat = frame == .walk2 && !reduceMotion ? -3 : 0
             let bubbleX = min(max(catX, 100), geo.size.width - 100)
             let bubbleY = max(56, catY - catSize * 0.56 - 22)
 
@@ -32,7 +31,7 @@ struct RoomView: View {
                     .frame(width: geo.size.width, height: geo.size.height)
                     .clipped()
 
-                CatArtView(frame: engine.catFrame, look: state.look)
+                CatArtView(frame: frame, look: state.look)
                     .frame(width: catSize, height: catSize)
                     .scaleEffect(x: state.facingRight ? 1 : -1, y: 1)
                     .offset(y: bob)
