@@ -46,9 +46,13 @@ public enum PetSimulation {
             move(&state, delta: delta)
         }
 
-        // 4. Sleep ends when energy is full. Other timed skills end on time.
+        // 4. Natural sleep ends when energy is full. A manual nap has an end
+        // time and ends on time. Other timed skills end on time too.
         if state.activity == .sleep {
-            if state.needs.energy >= 86 && state.timer == nil {
+            let timedNap = state.activityEndsAt
+            let napOver = timedNap.map { stepNow >= $0 } ?? false
+            let restedFull = timedNap == nil && state.needs.energy >= 86 && state.timer == nil
+            if restedFull || napOver {
                 state.cooldowns["sleep"] = stepNow.addingTimeInterval(30)
                 let line = state.rng.pick(PetLines.wokeUp)
                 decideNext(&state, now: stepNow, calendar: calendar, events: &events, preferredLine: line)

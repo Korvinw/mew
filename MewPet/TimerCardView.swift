@@ -7,14 +7,17 @@ struct TimerCardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Label("Фокус", systemImage: "timer")
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.ink)
+            HStack(spacing: 6) {
+                Image(systemName: "timer")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(Mew.orange)
+                Text("Фокус")
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .foregroundStyle(Mew.ink)
                 Spacer()
                 Text(footerText)
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.muted)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(Mew.muted)
             }
 
             if let timer = engine.state.timer {
@@ -23,12 +26,7 @@ struct TimerCardView: View {
                 startContent
             }
         }
-        .padding(16)
-        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(AppTheme.ink.opacity(0.06), lineWidth: 1)
-        )
+        .mewCard(padding: 16)
     }
 
     private var footerText: String {
@@ -44,46 +42,39 @@ struct TimerCardView: View {
                 Button {
                     engine.startFocus()
                 } label: {
-                    Label("Фокус \(engine.state.focusMinutes) мин", systemImage: "play.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(AppTheme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .foregroundStyle(.white)
+                    HStack(spacing: 6) {
+                        Image(systemName: "play.fill")
+                        Text("Фокус \(engine.state.focusMinutes) мин")
+                    }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(MewPrimaryButtonStyle(height: 44))
 
                 Button {
                     engine.startBreak()
                 } label: {
-                    Label("Перерыв \(engine.state.breakMinutes) мин", systemImage: "cup.and.saucer.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(AppTheme.accentSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .foregroundStyle(AppTheme.ink)
+                    HStack(spacing: 6) {
+                        Image(systemName: "cup.and.saucer.fill")
+                        Text("Перерыв \(engine.state.breakMinutes) мин")
+                    }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(MewSoftButtonStyle(height: 44))
             }
 
             if let task = engine.selectedTask {
                 HStack(spacing: 6) {
                     Image(systemName: "target")
-                        .font(.caption)
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(Mew.orange)
                     Text("Задача: \(task.title)")
-                        .font(.caption)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Mew.muted)
                         .lineLimit(1)
                     Spacer(minLength: 0)
                 }
-                .foregroundStyle(AppTheme.muted)
             } else {
                 Text("Выбери задачу ниже — котик будет работать вместе с тобой.")
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.muted)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Mew.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -94,51 +85,59 @@ struct TimerCardView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(timer.kind.title)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Mew.ink)
                     if let title = timer.taskTitle, !title.isEmpty {
                         Text(title)
-                            .font(.caption)
-                            .foregroundStyle(AppTheme.muted)
+                            .font(.system(size: 12))
+                            .foregroundStyle(Mew.muted)
                             .lineLimit(1)
                     } else {
                         Text(timer.kind == .focus ? "Котик работает рядом" : "Котик отдыхает рядом")
-                            .font(.caption)
-                            .foregroundStyle(AppTheme.muted)
+                            .font(.system(size: 12))
+                            .foregroundStyle(Mew.muted)
                     }
                 }
                 Spacer()
                 Text(PetFormat.clock(timer.remaining(at: engine.now)))
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                    .font(.system(size: 34, weight: .heavy, design: .rounded))
                     .monospacedDigit()
-                    .foregroundStyle(timer.kind == .focus ? AppTheme.ink : AppTheme.green)
+                    .foregroundStyle(timer.kind == .focus ? Mew.orange : Mew.green)
             }
 
-            ProgressView(value: timer.progress(at: engine.now), total: 1)
-                .tint(timer.kind == .focus ? AppTheme.accent : AppTheme.green)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Mew.line)
+                    Capsule()
+                        .fill(timer.kind == .focus ? Mew.orange : Mew.green)
+                        .frame(width: max(8, geo.size.width * CGFloat(min(1, max(0, timer.progress(at: engine.now))))))
+                }
+            }
+            .frame(height: 8)
 
             HStack(spacing: 10) {
                 Button {
                     engine.togglePause()
                 } label: {
-                    Label(timer.isPaused ? "Продолжить" : "Пауза", systemImage: timer.isPaused ? "play.fill" : "pause.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 11)
-                        .background(AppTheme.accentSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .foregroundStyle(AppTheme.ink)
+                    HStack(spacing: 6) {
+                        Image(systemName: timer.isPaused ? "play.fill" : "pause.fill")
+                        Text(timer.isPaused ? "Продолжить" : "Пауза")
+                    }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(MewSoftButtonStyle(height: 42))
 
                 Button {
                     engine.stopTimer()
                 } label: {
-                    Label("Завершить", systemImage: "stop.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 11)
-                        .background(Color(hex: "FBE3E3"), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .foregroundStyle(Color(hex: "C0453E"))
+                    HStack(spacing: 6) {
+                        Image(systemName: "stop.fill")
+                        Text("Завершить")
+                    }
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundStyle(Color(hex: "C0453E"))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 42)
+                    .background(Color(hex: "FBE3E3"), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }

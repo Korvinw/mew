@@ -165,6 +165,26 @@ final class PetEngine {
         lightHaptic()
     }
 
+    /// Makes the cat do one showcase activity for a short while.
+    /// "Work" starts a focus session, because work exists only with a timer.
+    func playActivity(_ activity: PetActivity) {
+        if activity == .work {
+            _ = startFocus()
+            return
+        }
+        perform { next, now in
+            guard next.timer == nil, !next.isCarried else { return }
+            var events: [PetEvent] = []
+            let line = PetLines.forActivity(activity, rng: &next.rng)
+            let duration: TimeInterval = activity == .sleep ? 45 : 9
+            PetSimulation.setActivity(&next, activity, now: now, duration: duration, line: line, events: &events)
+            next.needs.boredom = max(0, next.needs.boredom - 8)
+            next.needs.affection = min(100, next.needs.affection + 3)
+            next.cooldowns[activity.rawValue] = now.addingTimeInterval(45)
+        }
+        lightHaptic()
+    }
+
     func beginDrag() {
         guard !state.isCarried else { return }
         perform { next, now in

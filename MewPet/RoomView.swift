@@ -9,6 +9,7 @@ struct HeartParticle: Identifiable {
     let scale: CGFloat
 }
 
+/// Hero card: the scene, the living cat, his speech bubble and petting hearts.
 struct RoomView: View {
     @Environment(PetEngine.self) private var engine
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -17,14 +18,14 @@ struct RoomView: View {
     var body: some View {
         GeometryReader { geo in
             let state = engine.state
-            let catSize = min(geo.size.width * 0.46, 178)
+            let catSize = min(geo.size.width * 0.50, 188)
             let catX = catCenterX(positionX: state.positionX, width: geo.size.width, catWidth: catSize)
-            let catY = geo.size.height * 0.70
+            let catY = geo.size.height * 0.72
             let isWalking = state.activity == .walk && !state.isCarried && !reduceMotion
             let walkPhase = Int(engine.now.timeIntervalSince(state.activityStartedAt) / 0.24) % 2
             let bob: CGFloat = isWalking && walkPhase == 1 ? -3 : 0
-            let bubbleX = min(max(catX, 96), geo.size.width - 96)
-            let bubbleY = max(56, catY - catSize * 0.52 - 26)
+            let bubbleX = min(max(catX, 100), geo.size.width - 100)
+            let bubbleY = max(56, catY - catSize * 0.56 - 22)
 
             ZStack {
                 RoomBackdrop(scene: state.scene)
@@ -64,15 +65,6 @@ struct RoomView: View {
                 ForEach(hearts) { heart in
                     FloatingHeart(heart: heart)
                 }
-
-                VStack {
-                    HStack {
-                        NeedsStrip(needs: state.needs)
-                        Spacer()
-                    }
-                    Spacer()
-                }
-                .padding(12)
             }
             .coordinateSpace(name: "room")
         }
@@ -112,20 +104,16 @@ struct SpeechBubble: View {
             Text(mood.emoji)
                 .font(.subheadline)
             Text(text)
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(AppTheme.ink)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Mew.ink)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .frame(maxWidth: 184, alignment: .leading)
-        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(AppTheme.ink.opacity(0.08), lineWidth: 1)
-        )
-        .shadow(color: Color.black.opacity(0.08), radius: 6, x: 0, y: 3)
+        .padding(.horizontal, 13)
+        .padding(.vertical, 9)
+        .frame(maxWidth: 190, alignment: .leading)
+        .background(Mew.card.opacity(0.96), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .shadow(color: Color.black.opacity(0.14), radius: 8, x: 0, y: 4)
         .animation(.easeInOut(duration: 0.2), value: text)
     }
 }
@@ -139,7 +127,7 @@ struct FloatingHeart: View {
     var body: some View {
         Image(systemName: "heart.fill")
             .font(.system(size: 18 * heart.scale, weight: .bold))
-            .foregroundStyle(AppTheme.pink)
+            .foregroundStyle(Mew.pink)
             .position(x: heart.x, y: heart.y)
             .offset(y: lifted ? -62 : 0)
             .opacity(lifted ? 0 : 1)
@@ -153,7 +141,7 @@ struct FloatingHeart: View {
     }
 }
 
-// MARK: - Room background
+// MARK: - Scene backdrop
 
 struct RoomBackdrop: View {
     let scene: PetScene
@@ -168,105 +156,14 @@ struct RoomBackdrop: View {
             }
             LinearGradient(
                 stops: [
-                    .init(color: .black.opacity(0.34), location: 0.0),
-                    .init(color: .black.opacity(0.0), location: 0.30),
-                    .init(color: .black.opacity(0.08), location: 0.68),
-                    .init(color: .black.opacity(0.52), location: 1.0)
+                    .init(color: .black.opacity(0.32), location: 0.0),
+                    .init(color: .black.opacity(0.0), location: 0.34),
+                    .init(color: .black.opacity(0.08), location: 0.70),
+                    .init(color: .black.opacity(0.46), location: 1.0)
                 ],
                 startPoint: .top,
                 endPoint: .bottom
             )
         }
-    }
-}
-
-// MARK: - Needs strip
-
-struct NeedsStrip: View {
-    let needs: Needs
-
-    var body: some View {
-        HStack(spacing: 10) {
-            ForEach(NeedKind.allCases, id: \.self) { kind in
-                VStack(spacing: 3) {
-                    Image(systemName: kind.icon)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(color(for: kind))
-                        .frame(height: 12)
-                    ProgressView(value: min(100, max(0, needs[kind])), total: 100)
-                        .progressViewStyle(.linear)
-                        .tint(color(for: kind))
-                        .frame(width: 40)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(kind.title): \(Int(needs[kind])) из 100")
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(Color.white.opacity(0.6), lineWidth: 1)
-        )
-    }
-
-    private func color(for kind: NeedKind) -> Color {
-        switch kind {
-        case .energy: return Color(hex: "F2B33D")
-        case .satiety: return Color(hex: "F28C3A")
-        case .boredom: return Color(hex: "9B7EDE")
-        case .affection: return AppTheme.pink
-        }
-    }
-}
-
-// MARK: - Action bar
-
-struct ActionBar: View {
-    @Environment(PetEngine.self) private var engine
-
-    var body: some View {
-        HStack(spacing: 10) {
-            ActionButton(title: "Погладить", icon: "hand.tap.fill") {
-                engine.pet()
-            }
-            ActionButton(title: "Покормить", icon: "fork.knife") {
-                engine.feed()
-            }
-            ActionButton(title: "Поиграть", icon: "tennisball.fill") {
-                engine.play()
-            }
-        }
-    }
-}
-
-struct ActionButton: View {
-    let title: String
-    let icon: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 6) {
-                Image(systemName: icon)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(AppTheme.accent)
-                Text(title)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(AppTheme.ink.opacity(0.06), lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
     }
 }

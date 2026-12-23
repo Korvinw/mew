@@ -434,6 +434,35 @@ final class PetCoreTests: XCTestCase {
         XCTAssertEqual(snapshot.frame, CatFrame.snowball.rawValue)
         XCTAssertEqual(snapshot.activityTitle, "кидается снежками")
     }
+
+    // MARK: - Manual nap from the activities tab
+
+    func testManualNapEndsOnTime() {
+        let start = date(2026, 3, 10, 12, 0)
+        var state = PetState.fresh(now: start)
+        state.needs.energy = 30
+        var events: [PetEvent] = []
+        PetSimulation.setActivity(&state, .sleep, now: start, duration: 45, line: "Z-z-z...", events: &events)
+        XCTAssertEqual(state.activity, .sleep)
+
+        _ = PetSimulation.catchUp(&state, to: start.addingTimeInterval(40), calendar: calendar)
+        XCTAssertEqual(state.activity, .sleep)
+
+        _ = PetSimulation.catchUp(&state, to: start.addingTimeInterval(50), calendar: calendar)
+        XCTAssertNotEqual(state.activity, .sleep)
+    }
+
+    func testNaturalSleepHasNoEndTime() {
+        let start = date(2026, 3, 10, 23, 30)
+        var state = PetState.fresh(now: start)
+        state.needs.energy = 5
+        state.activity = .sit
+        state.activityEndsAt = start
+        var events: [PetEvent] = []
+        PetSimulation.decideNext(&state, now: start, calendar: calendar, events: &events)
+        XCTAssertEqual(state.activity, .sleep)
+        XCTAssertNil(state.activityEndsAt)
+    }
 }
 
 private func XCTAssertEqual(_ value: Int, _ expected: Int, accuracyUnit: Int, file: StaticString = #filePath, line: UInt = #line) {

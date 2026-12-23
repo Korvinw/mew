@@ -80,11 +80,16 @@ MewPet.xcodeproj/            проект Xcode (objectVersion 77, синхро�
 MewPet/                      приложение (SwiftUI)
   MewPetApp.swift            точка входа
   PetEngine.swift            движок: тик симуляции, сохранение, уведомления, синхронизация
-  RoomView.swift             комната, котик, жесты, сердечки, потребности
-  TimerCardView.swift        таймер фокуса/перерыва
-  TasksCardView.swift        задачи
-  StatsView.swift            статистика
-  SettingsView.swift         настройки
+  Theme.swift                кремово-оранжевая тема: цвета, карточки, кнопки
+  RootView.swift             вкладки: Главная, Задачи, Активности, Гардероб, Прогресс
+  HomeView.swift             шапка, потребности, комната, действия, фокус, задачи
+  RoomView.swift             комната, котик, жесты, сердечки, реплика
+  TimerCardView.swift        карточка фокуса и перерыва
+  TasksCardView.swift        экран задач и список дел
+  ActivitiesScreen.swift     витрина активностей: нажми на карточку — котик займётся делом
+  WardrobeScreen.swift       кастомизация: образ, цвет, аксессуары, фон, пол
+  StatsView.swift            экран прогресса (ProgressScreen)
+  SettingsView.swift         настройки: имя, длина фокуса, цель, характер, виджет
   NotificationCoordinator.swift уведомления: показ в приложении, кнопка «Начать перерыв»
   PetIntents.swift           App Intents приложения (Siri, Команды) и кнопки Live Activity
   PetShortcuts.swift         фразы App Shortcuts
